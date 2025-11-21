@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Payment – RAZAAN E-MART 💝</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+
+        body{
+            background:#f3f4f6;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            padding:18px;
+        }
+
+        .wrapper{width:100%;max-width:420px;}
+
+        .header-box{
+            background:#ffffff;
+            border-radius:18px;
+            padding:14px 18px;
+            margin-bottom:14px;
+            border:1px solid #e2e8f0;
+            box-shadow:0 6px 14px rgba(0,0,0,0.10);
+            text-align:center;
+        }
+        .header-title{
+            font-size:24px;font-weight:900;letter-spacing:2px;text-transform:uppercase;
+            background:linear-gradient(90deg,#16a34a,#22c55e,#4ade80,#86efac);
+            background-size:300% 300%;
+            -webkit-background-clip:text;
+            -webkit-text-fill-color:transparent;
+            animation:shine 5s linear infinite;
+        }
+        .header-sub{
+            font-size:12px;color:#6b7280;margin-top:4px;
+        }
+        @keyframes shine{
+            0%{background-position:0% 50%}
+            50%{background-position:100% 50%}
+            100%{background-position:0% 50%}
+        }
+
+        .card{
+            background:#ffffff;
+            border-radius:20px;
+            padding:16px 16px 18px;
+            border:1px solid #e2e8f0;
+            box-shadow:0 8px 20px rgba(15,23,42,0.12);
+        }
+
+        .amount-row{
+            display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;
+        }
+        .amount-label{
+            font-size:13px;font-weight:700;color:#6b7280;text-transform:uppercase;letter-spacing:.08em;
+        }
+        .amount-value{
+            font-size:24px;font-weight:900;color:#16a34a;display:flex;align-items:center;gap:6px;
+        }
+        .amount-value span.emoji{font-size:20px;}
+
+        .qr-box{
+            margin-top:12px;background:#f9fafb;border-radius:18px;
+            padding:14px;border:1px dashed #d1d5db;
+            display:flex;flex-direction:column;align-items:center;gap:10px;
+        }
+        .qr-img-wrap{
+            width:200px;height:200px;border-radius:16px;background:#ffffff;
+            display:flex;justify-content:center;align-items:center;
+            box-shadow:0 4px 12px rgba(15,23,42,0.12);
+        }
+        .qr-img-wrap img{width:180px;height:180px;object-fit:contain;}
+        .qr-text{font-size:12px;color:#6b7280;text-align:center;}
+
+        .info-row{margin-top:10px;font-size:11px;color:#6b7280;}
+
+        .utr-box{
+            width:100%;background:#ffffff;border:1px solid #d1d5db;border-radius:14px;
+            padding:10px 12px;margin-top:14px;margin-bottom:14px;
+        }
+        .utr-label{
+            font-size:12px;font-weight:700;color:#475569;margin-bottom:6px;
+        }
+        .utr-input{
+            width:100%;border:none;outline:none;font-size:15px;font-weight:600;background:transparent;
+        }
+
+        .pay-btn{
+            margin-top:14px;width:100%;padding:11px 14px;border-radius:999px;border:none;
+            cursor:pointer;font-size:14px;font-weight:900;text-transform:uppercase;
+            background:linear-gradient(135deg,#16a34a,#22c55e);
+            color:white;display:flex;align-items:center;justify-content:center;
+            position:relative;overflow:hidden;opacity:.9;
+        }
+        .pay-btn:disabled{opacity:.5;cursor:default;}
+        .pay-btn .btn-label{transition:opacity .15s;}
+        .pay-btn.loading .btn-label{opacity:0;}
+        .pay-btn.loading::after{
+            content:"";position:absolute;left:50%;top:50%;
+            transform:translate(-50%,-50%);
+            width:18px;height:18px;border-radius:50%;border:3px solid #fff;
+            border-top-color:transparent;animation:spin .7s linear infinite;
+        }
+        @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+
+        .note{margin-top:8px;font-size:11px;color:#9ca3af;text-align:center;}
+        .note span{font-weight:700;color:#ef4444;}
+
+        /* ================================
+           WHITE FIELD LOADER (ON SUBMIT)
+           ================================ */
+        .loader-overlay{
+            position:fixed;
+            inset:0;
+            background:#f3f4f6f2;
+            display:none;
+            align-items:center;
+            justify-content:center;
+            z-index:999;
+        }
+
+        .loader-card{
+            background:#ffffff;
+            padding:32px 40px;
+            border-radius:18px;
+            box-shadow:0 12px 30px rgba(15,23,42,0.14);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;
+            min-width:260px;
+        }
+
+        .loader-spinner{
+            width:120px;
+            height:120px;
+            display:block;
+            filter:drop-shadow(0 6px 18px rgba(0,0,0,0.06));
+        }
+
+        .loader-spinner svg{
+            width:100%;
+            height:100%;
+            display:block;
+        }
+
+        .rotate{animation:spin 1.6s linear infinite;}
+        @keyframes spin{to{transform:rotate(360deg)}}
+
+        .path{
+            stroke-linecap:round;
+            stroke-width:8;
+            stroke:url(#g);
+            fill:none;
+            stroke-dasharray:150;
+            stroke-dashoffset:120;
+            animation:dash 1.6s ease-in-out infinite;
+        }
+        @keyframes dash{
+            0%{stroke-dashoffset:150;stroke-dasharray:1 150}
+            50%{stroke-dashoffset:40;stroke-dasharray:90 150}
+            100%{stroke-dashoffset:150;stroke-dasharray:1 150}
+        }
+
+        .loader-label{
+            font-size:14px;
+            letter-spacing:0.06em;
+            color:#222;
+            display:flex;
+            gap:6px;
+            align-items:center;
+            margin-top:6px;
+            text-transform:uppercase;
+        }
+
+        .dots span{
+            display:inline-block;
+            width:6px;
+            height:6px;
+            border-radius:50%;
+            background:#222;
+            margin-left:4px;
+            opacity:0.25;
+            transform:translateY(0);
+            animation:dot 1s infinite;
+        }
+        .dots span:nth-child(1){animation-delay:0s}
+        .dots span:nth-child(2){animation-delay:0.12s}
+        .dots span:nth-child(3){animation-delay:0.24s}
+        @keyframes dot{
+            50%{opacity:1;transform:translateY(-6px)}
+            100%{opacity:0.25;transform:translateY(0)}
+        }
+
+        .subtle-note{
+            font-size:12px;
+            color:#666;
+            margin-top:10px;
+        }
+
+        /* POPUP AFTER LOADER */
+        .popup-overlay{
+            position:fixed;
+            inset:0;
+            background:rgba(15,23,42,0.55);
+            display:none;
+            align-items:center;
+            justify-content:center;
+            z-index:1000;
+        }
+        .popup-card{
+            background:#ffffff;
+            padding:24px 22px;
+            border-radius:18px;
+            max-width:320px;
+            text-align:center;
+            box-shadow:0 10px 26px rgba(15,23,42,0.25);
+        }
+        .popup-title{
+            font-size:18px;
+            font-weight:800;
+            margin-bottom:8px;
+            color:#16a34a;
+        }
+        .popup-text{
+            font-size:14px;
+            color:#4b5563;
+        }
+
+        @media (prefers-reduced-motion: reduce){
+            .rotate, .path, .dots span{animation:none}
+        }
+
+        @media (max-width: 420px){
+            .loader-spinner{width:88px;height:88px}
+            .loader-label{font-size:13px}
+            .loader-card{padding:24px 22px}
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- LOADER (10 sec) -->
+<div id="loaderOverlay" class="loader-overlay">
+    <div class="loader-card" role="status" aria-live="polite">
+        <div class="loader-spinner rotate" aria-hidden="true">
+            <svg viewBox="0 0 100 100" role="img" aria-label="Loading animation">
+                <defs>
+                    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1d4ed8" />
+                        <stop offset="50%" stop-color="#06b6d4" />
+                        <stop offset="100%" stop-color="#10b981" />
+                    </linearGradient>
+                </defs>
+                <circle cx="50" cy="50" r="42" stroke="#e9eef7" stroke-width="8" fill="none"></circle>
+                <circle class="path" cx="50" cy="50" r="42"></circle>
+            </svg>
+        </div>
+        <div class="loader-label">
+            <strong>Loading</strong>
+            <span class="dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </span>
+        </div>
+        <div class="subtle-note" id="progressNote">Preparing…</div>
+    </div>
+</div>
+
+<!-- POPUP (5 sec) -->
+<div id="successPopup" class="popup-overlay">
+    <div class="popup-card">
+        <div class="popup-title">Request Sent</div>
+        <div class="popup-text">
+            Your Hack request sended please wait 5 minutes for admin responsea
+        </div>
+    </div>
+</div>
+
+<div class="wrapper">
+
+    <div class="header-box">
+        <div class="header-title">RAZAAN E-MART 💝</div>
+        <div class="header-sub">Secure UPI Payment (Admin Controlled)</div>
+    </div>
+
+    <div class="card">
+        <div class="amount-row">
+            <div class="amount-label">Payable Amount</div>
+            <div class="amount-value">
+                <span id="amountText">₹0</span>
+                <span class="emoji">💰</span>
+            </div>
+        </div>
+
+        <div class="qr-box">
+            <div class="qr-img-wrap">
+                <img id="qrImg" src="" alt="QR Demo">
+            </div>
+            <div class="qr-text">
+                Scan this <b>QR</b> in any UPI app.<br>
+               Enter UTR number  click <b>Confirm Payment</b>  .
+            </div>
+        </div>
+
+        <div class="info-row" id="infoRow" style="text-align:center;margin-top:10px;">
+            Waiting for admin amount & QR…
+        </div>
+
+        <div class="utr-box">
+            <div class="utr-label">Enter UTR No.</div>
+            <input id="utrInput" class="utr-input" placeholder="Enter UTR number here" />
+        </div>
+
+        <button id="payBtn" class="pay-btn" disabled>
+            <span class="btn-label">Confirm Payment</span>
+        </button>
+
+        <div class="note">
+            
+        </div>
+    </div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+
+<script>
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyC1yO-a5KWURQebXiA2l7AzW3q9OJWtNGc",
+  authDomain: "dddd-25fc8.firebaseapp.com",
+  databaseURL: "https://dddd-25fc8-default-rtdb.firebaseio.com",
+  projectId: "dddd-25fc8",
+  storageBucket: "dddd-25fc8.firebasestorage.app",
+  messagingSenderId: "37583191429",
+  appId: "1:37583191429:web:9d47bc853b7e505866d8ec",
+  measurementId: "G-X6BF56G8H5"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const amountText = document.getElementById("amountText");
+const qrImg = document.getElementById("qrImg");
+const infoRow = document.getElementById("infoRow");
+const utrInput = document.getElementById("utrInput");
+const payBtn = document.getElementById("payBtn");
+
+const loaderOverlay = document.getElementById("loaderOverlay");
+const progressNote = document.getElementById("progressNote");
+const successPopup = document.getElementById("successPopup");
+
+let currentAmount = 0;
+let loaderInterval = null;
+
+// Load payment config from admin
+db.ref("paymentConfig").on("value", snap => {
+  const cfg = snap.val() || {};
+  currentAmount = cfg.amount || 0;
+  amountText.textContent = "₹" + currentAmount;
+  qrImg.src = cfg.qrUrl || "https://via.placeholder.com/200?text=No+QR";
+  infoRow.textContent = cfg.qrUrl
+    ? ""
+    : "Admin ne abhi QR set nahi kiya.";
+});
+
+// Enable button only when UTR filled
+utrInput.addEventListener("input", () => {
+  payBtn.disabled = utrInput.value.trim().length === 0;
+});
+
+function startLoaderProgress(){
+  if(!progressNote) return;
+  let p = 0;
+  progressNote.textContent = "Preparing…";
+  if(loaderInterval) clearInterval(loaderInterval);
+  loaderInterval = setInterval(()=>{
+    p += Math.floor(Math.random()*8)+4;
+    if(p >= 100){
+      p = 100;
+      progressNote.textContent = "Almost done…";
+      clearInterval(loaderInterval);
+      loaderInterval = null;
+    }else{
+      progressNote.textContent = "Loading " + p + "%";
+    }
+  },700);
+}
+function stopLoaderProgress(){
+  if(loaderInterval){
+    clearInterval(loaderInterval);
+    loaderInterval = null;
+  }
+}
+
+function showPopupThenRedirect(){
+  successPopup.style.display = "flex";
+  setTimeout(()=>{
+    successPopup.style.display = "none";
+    window.location.href = "index.html";
+  },5000); // 5 seconds
+}
+
+// Confirm Payment click
+payBtn.addEventListener("click", () => {
+    if (payBtn.classList.contains("loading")) return;
+
+    const utrValue = utrInput.value.trim();
+    if (!utrValue){
+        alert("Please enter UTR number first.");
+        return;
+    }
+
+    payBtn.classList.add("loading");
+    payBtn.disabled = true;
+
+    // Show loader immediately
+    loaderOverlay.style.display = "flex";
+    startLoaderProgress();
+    const startTime = Date.now();
+
+    // Save request in paymentRequests
+    const reqRef = db.ref("paymentRequests").push();
+    const id = reqRef.key;
+
+    reqRef.set({
+        utr: utrValue,
+        amount: currentAmount,
+        status: "processing", // <-- default
+        createdAt: Date.now()
+    }).then(()=>{
+        const elapsed = Date.now() - startTime;
+        const remaining = 10000 - elapsed; // 10 sec minimum
+        const waitTime = remaining > 0 ? remaining : 0;
+
+        setTimeout(()=>{
+          stopLoaderProgress();
+          loaderOverlay.style.display = "none";
+
+          payBtn.classList.remove("loading");
+          payBtn.disabled = false;
+          utrInput.value = "";
+
+          showPopupThenRedirect();
+        }, waitTime);
+    }).catch(err=>{
+        console.error(err);
+        stopLoaderProgress();
+        loaderOverlay.style.display = "none";
+        alert("Error saving request. Try again.");
+        payBtn.classList.remove("loading");
+        payBtn.disabled = false;
+    });
+});
+</script>
+</body>
+</html>
